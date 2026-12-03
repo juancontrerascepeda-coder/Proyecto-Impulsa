@@ -1,0 +1,260 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdminEmail() {
+      return isVerifiedUser() && request.auth.token.email == 'juancontrerascepeda@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        isBootstrappedAdminEmail()
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'email', 'fontSize', 'highContrast', 'defaultModality', 'pedagogicalNeed', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'fontSize', 'highContrast',
+          'dyslexiaFont', 'reduceMotion', 'defaultModality', 'pedagogicalNeed', 'updatedAt'
+        ]) &&
+        data.uid is string && data.uid == userId && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 256 &&
+        (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120)) &&
+        data.fontSize in ['normal', 'large', 'xlarge'] &&
+        data.highContrast is bool &&
+        (!('dyslexiaFont' in data) || data.dyslexiaFont is bool) &&
+        (!('reduceMotion' in data) || data.reduceMotion is bool) &&
+        data.defaultModality in ['texto', 'imagen', 'audio', 'video'] &&
+        data.pedagogicalNeed in ['lectura_facil', 'tdah_estructura', 'apoyo_visual', 'auditivo_subtitulos'] &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidSavedStrategy(data, userId) {
+      return data.keys().hasAll(['userId', 'titulo', 'descripcion', 'formato', 'categoria', 'createdAt']) &&
+        data.keys().hasOnly(['userId', 'titulo', 'descripcion', 'formato', 'categoria', 'pasosClave', 'createdAt']) &&
+        data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+        data.titulo is string && data.titulo.size() >= 1 && data.titulo.size() <= 200 &&
+        data.descripcion is string && data.descripcion.size() >= 1 && data.descripcion.size() <= 1000 &&
+        data.formato is string && data.formato.size() >= 1 && data.formato.size() <= 120 &&
+        data.categoria in ['tiempo', 'instruccion', 'tarea', 'autonomo'] &&
+        (!('pasosClave' in data) || (
+          data.pasosClave is list &&
+          data.pasosClave.size() <= 8 &&
+          (data.pasosClave.size() == 0 || data.pasosClave[0] is string)
+        )) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['authorUid', 'rating', 'categoria', 'createdAt']) &&
+        data.keys().hasOnly(['authorUid', 'rating', 'categoria', 'createdAt']) &&
+        data.authorUid is string && data.authorUid == request.auth.uid && data.authorUid.size() <= 128 &&
+        data.rating in ['muy_clara', 'confusa', 'mas_apoyo'] &&
+        data.categoria in ['tiempo', 'instruccion', 'tarea', 'autonomo'] &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidAdminAccount(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        data.uid is string && data.uid == adminId && data.uid == request.auth.uid && data.uid.size() <= 128 &&
+        data.email is string && data.email == request.auth.token.email && data.email.size() >= 3 && data.email.size() <= 256 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidComparativeRow(row) {
+      return row is map &&
+        row.keys().hasAll(['criterio', 'valorA', 'valorB']) &&
+        row.keys().hasOnly(['criterio', 'valorA', 'valorB', 'pista']) &&
+        row.criterio is string && row.criterio.size() >= 1 && row.criterio.size() <= 160 &&
+        row.valorA is string && row.valorA.size() <= 300 &&
+        row.valorB is string && row.valorB.size() <= 300 &&
+        (!('pista' in row) || (row.pista is string && row.pista.size() <= 250));
+    }
+
+    function isValidComparativeTable(table) {
+      return table is map &&
+        table.keys().hasAll(['titulo', 'columnas', 'filas']) &&
+        table.keys().hasOnly(['titulo', 'instruccion', 'columnas', 'filas']) &&
+        table.titulo is string && table.titulo.size() >= 1 && table.titulo.size() <= 200 &&
+        (!('instruccion' in table) || (table.instruccion is string && table.instruccion.size() <= 500)) &&
+        table.columnas is list && table.columnas.size() >= 2 && table.columnas.size() <= 5 &&
+        table.columnas[0] is string &&
+        table.filas is list && table.filas.size() <= 10 &&
+        (table.filas.size() == 0 || isValidComparativeRow(table.filas[0]));
+    }
+
+    function isValidImageAsset(asset) {
+      return asset is map &&
+        asset.keys().hasAll(['url', 'altText']) &&
+        asset.keys().hasOnly(['url', 'altText', 'caption']) &&
+        asset.url is string && asset.url.size() >= 5 && asset.url.size() <= 350000 &&
+        asset.altText is string && asset.altText.size() >= 5 && asset.altText.size() <= 400 &&
+        (!('caption' in asset) || (asset.caption is string && asset.caption.size() <= 300));
+    }
+
+    function isValidPsychosocialGuide(guide) {
+      return guide is map &&
+        guide.keys().hasAll(['climaCalma', 'metaAprendizaje', 'bloquesSimples', 'pausaEmocional', 'refuerzoPositivo']) &&
+        guide.keys().hasOnly(['climaCalma', 'metaAprendizaje', 'bloquesSimples', 'pausaEmocional', 'refuerzoPositivo']) &&
+        guide.climaCalma is string && guide.climaCalma.size() >= 3 && guide.climaCalma.size() <= 500 &&
+        guide.metaAprendizaje is string && guide.metaAprendizaje.size() >= 3 && guide.metaAprendizaje.size() <= 400 &&
+        guide.bloquesSimples is list && guide.bloquesSimples.size() >= 1 && guide.bloquesSimples.size() <= 8 &&
+        guide.bloquesSimples[0] is string &&
+        guide.pausaEmocional is string && guide.pausaEmocional.size() >= 3 && guide.pausaEmocional.size() <= 500 &&
+        guide.refuerzoPositivo is string && guide.refuerzoPositivo.size() >= 3 && guide.refuerzoPositivo.size() <= 400;
+    }
+
+    function isValidEducationalResource(data, resourceId) {
+      return data.keys().hasAll([
+          'id', 'categoria', 'modalidad', 'contentType', 'icono', 'titulo', 'fuente',
+          'descripcion', 'isPublished', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'categoria', 'modalidad', 'contentType', 'icono', 'titulo', 'fuente',
+          'descripcion', 'ideaPrincipal', 'validadorDocente', 'lmsCompatibility',
+          'tutorialSteps', 'comparativeTable', 'imageAsset', 'psychosocialGuide',
+          'isPublished', 'createdByUid', 'createdByEmail', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == resourceId && data.id.size() >= 1 && data.id.size() <= 128 &&
+        data.categoria in ['tiempo', 'instruccion', 'tarea', 'autonomo'] &&
+        data.modalidad in ['texto', 'imagen', 'audio', 'video'] &&
+        data.contentType in ['general', 'tutorial_comparativo', 'imagen_educativa', 'texto_psicosocial'] &&
+        data.icono is string && data.icono.size() >= 1 && data.icono.size() <= 16 &&
+        data.titulo is string && data.titulo.size() >= 3 && data.titulo.size() <= 200 &&
+        data.fuente is string && data.fuente.size() >= 1 && data.fuente.size() <= 140 &&
+        data.descripcion is string && data.descripcion.size() >= 5 && data.descripcion.size() <= 1200 &&
+        (!('ideaPrincipal' in data) || (data.ideaPrincipal is string && data.ideaPrincipal.size() <= 500)) &&
+        (!('validadorDocente' in data) || (data.validadorDocente is string && data.validadorDocente.size() <= 140)) &&
+        (!('lmsCompatibility' in data) || (
+          data.lmsCompatibility is list &&
+          data.lmsCompatibility.size() <= 4 &&
+          (data.lmsCompatibility.size() == 0 || data.lmsCompatibility[0] is string)
+        )) &&
+        (!('tutorialSteps' in data) || (
+          data.tutorialSteps is list &&
+          data.tutorialSteps.size() <= 12 &&
+          (data.tutorialSteps.size() == 0 || data.tutorialSteps[0] is string)
+        )) &&
+        (!('comparativeTable' in data) || isValidComparativeTable(data.comparativeTable)) &&
+        (!('imageAsset' in data) || isValidImageAsset(data.imageAsset)) &&
+        (!('psychosocialGuide' in data) || isValidPsychosocialGuide(data.psychosocialGuide)) &&
+        data.isPublished is bool &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        data.createdByEmail is string && data.createdByEmail.size() >= 3 && data.createdByEmail.size() <= 256 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // Connection test probe path (read-only non-PII)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // Administrator Registry (bootstrapped only for verified admin email)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && request.auth.uid == adminId;
+      allow list: if false;
+      allow create: if isValidId(adminId) && isBootstrappedAdminEmail() &&
+        request.auth.uid == adminId &&
+        isValidAdminAccount(incoming(), adminId);
+      allow update, delete: if false;
+    }
+
+    // Educational Resources Repository (restricted exclusively to verified admin account)
+    match /educationalResources/{resourceId} {
+      allow get: if isValidId(resourceId) && isAdmin();
+      allow list: if isBootstrappedAdminEmail() && resource.data.createdByUid == request.auth.uid;
+      allow create: if isValidId(resourceId) && isAdmin() &&
+        isValidEducationalResource(incoming(), resourceId) &&
+        incoming().createdByUid == request.auth.uid &&
+        incoming().createdByEmail == request.auth.token.email &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(resourceId) && isAdmin() &&
+        isValidEducationalResource(incoming(), resourceId) &&
+        incoming().id == existing().id &&
+        incoming().createdByUid == existing().createdByUid &&
+        incoming().createdByEmail == existing().createdByEmail &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'categoria', 'modalidad', 'contentType', 'icono', 'titulo', 'fuente',
+          'descripcion', 'ideaPrincipal', 'validadorDocente', 'lmsCompatibility',
+          'tutorialSteps', 'comparativeTable', 'imageAsset', 'psychosocialGuide',
+          'isPublished', 'updatedAt'
+        ]);
+      allow delete: if isValidId(resourceId) && isAdmin();
+    }
+
+    // Private User Profile (PII & Accessibility Settings)
+    match /users/{userId}/private/profile {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'displayName', 'fontSize', 'highContrast', 'dyslexiaFont',
+          'reduceMotion', 'defaultModality', 'pedagogicalNeed', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // User Saved Strategies / Study Guidelines (Pautas de estudio)
+    match /users/{userId}/savedStrategies/{strategyId} {
+      allow get: if isValidId(userId) && isValidId(strategyId) && (isOwner(userId) || isAdmin());
+      allow list: if isValidId(userId) && isOwner(userId) && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(userId) && isValidId(strategyId) && isOwner(userId) &&
+        isValidSavedStrategy(incoming(), userId) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(userId) && isValidId(strategyId) && isOwner(userId) &&
+        isValidSavedStrategy(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'descripcion', 'formato', 'categoria', 'pasosClave']);
+      allow delete: if isValidId(userId) && isValidId(strategyId) && (isOwner(userId) || isAdmin());
+    }
+
+    // Clarity Feedback Records
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId) && isVerifiedUser() &&
+        (existing().authorUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser() && resource.data.authorUid == request.auth.uid;
+      allow create: if isValidId(feedbackId) && isVerifiedUser() && isValidFeedback(incoming());
+      allow update: if false;
+      allow delete: if isValidId(feedbackId) && isVerifiedUser() && existing().authorUid == request.auth.uid;
+    }
+  }
+}

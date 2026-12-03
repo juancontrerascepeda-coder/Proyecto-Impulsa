@@ -1,0 +1,317 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile, accessibility settings (WCAG 2.2), and DUA pedagogical profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name",
+          "maxLength": 120
+        },
+        "fontSize": {
+          "type": "string",
+          "enum": ["normal", "large", "xlarge"],
+          "description": "WCAG 2.2 font size preference"
+        },
+        "highContrast": {
+          "type": "boolean",
+          "description": "WCAG AAA high contrast mode"
+        },
+        "dyslexiaFont": {
+          "type": "boolean",
+          "description": "Dyslexia-friendly font setting"
+        },
+        "reduceMotion": {
+          "type": "boolean",
+          "description": "Reduced motion accessibility setting"
+        },
+        "defaultModality": {
+          "type": "string",
+          "enum": ["texto", "imagen", "audio", "video"],
+          "description": "Default DUA modality"
+        },
+        "pedagogicalNeed": {
+          "type": "string",
+          "enum": ["lectura_facil", "tdah_estructura", "apoyo_visual", "auditivo_subtitulos"],
+          "description": "Primary disability/accessibility adaptation focus for AI instructions"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of update"
+        }
+      },
+      "required": ["uid", "email", "fontSize", "highContrast", "defaultModality", "pedagogicalNeed", "updatedAt"]
+    },
+    "SavedStrategyDoc": {
+      "title": "SavedStrategyDoc",
+      "description": "A study strategy or DUA resource bookmarked by the student.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Strategy title",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Easy-read summary description",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "formato": {
+          "type": "string",
+          "description": "Format or source label",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["tiempo", "instruccion", "tarea", "autonomo"],
+          "description": "Pedagogical pillar"
+        },
+        "pasosClave": {
+          "type": "array",
+          "description": "Key study steps generated from chat or saved (max 8)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": ["userId", "titulo", "descripcion", "formato", "categoria", "createdAt"]
+    },
+    "FeedbackRecord": {
+      "title": "FeedbackRecord",
+      "description": "Anonymous-safe pedagogical response clarity feedback submitted by a verified user.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "UID of submitting user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rating": {
+          "type": "string",
+          "enum": ["muy_clara", "confusa", "mas_apoyo"],
+          "description": "Clarity rating"
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["tiempo", "instruccion", "tarea", "autonomo"],
+          "description": "Pedagogical category"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp"
+        }
+      },
+      "required": ["authorUid", "rating", "categoria", "createdAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Verified administrator account record granting RBAC permissions to manage shared educational resources.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified administrator email",
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed admin role label"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of registration"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "EducationalResourceDoc": {
+      "title": "EducationalResourceDoc",
+      "description": "Admin-managed DUA educational resource supporting interactive comparative chart tutorials, educational images, and psychosocially structured easy-read guides.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Resource identifier",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoria": {
+          "type": "string",
+          "enum": ["tiempo", "instruccion", "tarea", "autonomo"],
+          "description": "Pedagogical pillar"
+        },
+        "modalidad": {
+          "type": "string",
+          "enum": ["texto", "imagen", "audio", "video"],
+          "description": "Primary DUA modality"
+        },
+        "contentType": {
+          "type": "string",
+          "enum": ["general", "tutorial_comparativo", "imagen_educativa", "texto_psicosocial"],
+          "description": "Interactive pedagogical content format"
+        },
+        "icono": {
+          "type": "string",
+          "description": "Emoji icon",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "titulo": {
+          "type": "string",
+          "description": "Clear accessible title",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "fuente": {
+          "type": "string",
+          "description": "Source or institutional origin",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Easy-read summary description",
+          "minLength": 5,
+          "maxLength": 1200
+        },
+        "ideaPrincipal": {
+          "type": "string",
+          "description": "Single easy-read core takeaway",
+          "maxLength": 500
+        },
+        "validadorDocente": {
+          "type": "string",
+          "description": "Validating educator or team",
+          "maxLength": 140
+        },
+        "lmsCompatibility": {
+          "type": "array",
+          "description": "Supported LMS platforms (max 4)"
+        },
+        "tutorialSteps": {
+          "type": "array",
+          "description": "Step-by-step easy-read tutorial instructions (max 12)"
+        },
+        "comparativeTable": {
+          "type": "object",
+          "description": "Interactive comparative chart configuration with columns and rows"
+        },
+        "imageAsset": {
+          "type": "object",
+          "description": "Educational image URL/dataUri, alt text, and accessible caption"
+        },
+        "psychosocialGuide": {
+          "type": "object",
+          "description": "Psychosocially structured easy-read learning guide (calm opening, clear goal, short blocks, emotional check-in, positive reinforcement)"
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether visible to all students"
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Admin UID who created the resource",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin email",
+          "maxLength": 256
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "categoria",
+        "modalidad",
+        "contentType",
+        "icono",
+        "titulo",
+        "fuente",
+        "descripcion",
+        "isPublished",
+        "createdByUid",
+        "createdByEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private accessibility preferences and pedagogical profile isolated per authenticated user."
+    },
+    "/users/{userId}/savedStrategies/{strategyId}": {
+      "schema": { "$ref": "#/entities/SavedStrategyDoc" },
+      "description": "Bookmarked strategies and DUA resources belonging strictly to the user."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackRecord" },
+      "description": "Clarity and usefulness ratings submitted by verified users."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminAccount" },
+      "description": "Verified administrator accounts allowed to publish and curate shared educational resources."
+    },
+    "/educationalResources/{resourceId}": {
+      "schema": { "$ref": "#/entities/EducationalResourceDoc" },
+      "description": "Shared multimodal DUA educational resources published exclusively by verified administrators."
+    }
+  }
+}

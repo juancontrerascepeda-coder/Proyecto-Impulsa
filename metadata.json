@@ -1,0 +1,6 @@
+{
+  "name": "Impulsa - Asistente Educativo Accesible Multimodal (DUA)",
+  "description": "Asistente educativo accesible multimodal basado en Diseño Universal para el Aprendizaje (DUA), WCAG 2.2 y repositorios educativos estructurados para apoyar la autonomía de estudio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Lexend', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  }
+
+  html {
+    font-family: var(--font-sans);
+  }
+
+  html.font-size-normal {
+    font-size: 16px;
+  }
+  html.font-size-large {
+    font-size: 18.5px;
+  }
+  html.font-size-xlarge {
+    font-size: 21px;
+  }
+
+  /* High Contrast Mode with reinforced 2px borders on cards, surfaces, and interactive controls */
+  body.high-contrast {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body.high-contrast .hc-card,
+  body.high-contrast [role="dialog"] {
+    background-color: #ffffff !important;
+    border-color: #000000 !important;
+    border-width: 2px !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+  }
+
+  body.high-contrast button,
+  body.high-contrast input,
+  body.high-contrast select,
+  body.high-contrast textarea,
+  body.high-contrast a[href] {
+    border-width: 2px !important;
+    border-color: #000000 !important;
+  }
+
+  body.high-contrast .hc-muted {
+    color: #111827 !important;
+    font-weight: 500 !important;
+  }
+
+  body.high-contrast .hc-btn-primary {
+    background-color: #1e40af !important;
+    color: #ffffff !important;
+    border: 2px solid #000000 !important;
+  }
+
+  body.high-contrast .hc-border {
+    border-width: 2px !important;
+    border-color: #000000 !important;
+  }
+
+  /* Weighted high-legibility reading font option (optional, reversible) */
+  body.dyslexia-font {
+    font-family: 'Atkinson Hyperlegible', 'Lexend', sans-serif !important;
+    letter-spacing: 0.04em !important;
+    word-spacing: 0.08em !important;
+    line-height: 1.75 !important;
+  }
+
+  /* Accessible Visible Focus Rings (WCAG 2.2 Success Criterion 2.4.7 Focus Visible) */
+  *:focus-visible {
+    outline: 3px solid #2563eb !important;
+    outline-offset: 3px !important;
+  }
+
+  /* Reduced Motion */
+  body.reduce-motion *,
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+}
+
+.hero-gradient {
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(219, 234, 254, 0.75) 0%, rgba(254, 252, 232, 0.3) 60%, rgba(255, 255, 255, 1) 100%);
+}

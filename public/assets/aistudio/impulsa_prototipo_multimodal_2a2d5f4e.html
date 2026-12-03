@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>impulsa · Asistente educativo accesible multimodal</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Tipografía Serif para el saludo principal igual al Figma */
+    .font-serif-display {
+      font-family: Georgia, 'Times New Roman', serif;
+    }
+
+    /* Modos de accesibilidad WCAG 2.2 descritos en la pantalla Ayuda */
+    html.font-size-normal { font-size: 16px; }
+    html.font-size-large { font-size: 18.5px; }
+    html.font-size-xlarge { font-size: 21px; }
+
+    /* Modo Alto Contraste: texto más oscuro y bordes más marcados */
+    body.high-contrast {
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.high-contrast .hc-card {
+      border: 2px solid #0f172a !important;
+      box-shadow: none !important;
+      background: #ffffff !important;
+    }
+    body.high-contrast .hc-muted {
+      color: #1e293b !important;
+      font-weight: 500 !important;
+    }
+    body.high-contrast .hc-btn-primary {
+      background: #1d4ed8 !important;
+      color: #ffffff !important;
+      border: 2px solid #000000 !important;
+    }
+
+    /* Foco visible accesible WCAG 2.2 */
+    *:focus-visible {
+      outline: 3px solid #2563eb !important;
+      outline-offset: 2px !important;
+    }
+
+    .hero-gradient {
+      background: radial-gradient(ellipse 70% 45% at 50% 0%, rgba(219, 234, 254, 0.75) 0%, rgba(254, 252, 232, 0.25) 60%, rgba(255, 255, 255, 1) 100%);
+    }
+  </style>
+</head>
+<body class="bg-[#fcfcf9] text-slate-900 antialiased min-h-screen flex flex-col transition-all duration-200">
+
+  <!-- ENCABEZADO PRINCIPAL (Fiel al Figma de Impulsa) -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200/80 sticky top-0 z-40 hc-card">
+    <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+      <!-- Logo impulsa -->
+      <button onclick="switchTab('inicio')" class="flex items-center gap-2.5 text-left group" aria-label="Ir al inicio de Impulsa">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight text-slate-900">impulsa</span>
+      </button>
+
+      <!-- Navegación central: Inicio | Recursos | Mis estrategias | Ayuda -->
+      <nav aria-label="Navegación principal" class="flex items-center gap-6 text-sm font-medium">
+        <button id="nav-inicio" onclick="switchTab('inicio')" class="py-5 border-b-2 border-blue-600 text-blue-600 font-semibold transition-colors">
+          Inicio
+        </button>
+        <button id="nav-recursos" onclick="switchTab('recursos')" class="py-5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
+          <span>Recursos</span>
+          <span class="text-xs px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold" id="repo-count-badge">8</span>
+        </button>
+        <button id="nav-estrategias" onclick="switchTab('estrategias')" class="py-5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors flex items-center gap-1.5">
+          <span>Mis estrategias</span>
+          <span class="text-xs px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold" id="saved-count-badge">0</span>
+        </button>
+        <button id="nav-ayuda" onclick="switchTab('ayuda')" class="py-5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition-colors">
+          Ayuda
+        </button>
+      </nav>
+
+      <!-- Botón de Ajustes de Accesibilidad WCAG 2.2 -->
+      <div class="relative">
+        <button id="btn-a11y" onclick="toggleA11yMenu()" aria-expanded="false" aria-label="Ajustes de accesibilidad: tamaño de letra, contraste y formato preferido" class="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors hc-card">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+        </button>
+
+        <!-- Panel desplegable de Accesibilidad WCAG 2.2 -->
+        <div id="a11y-panel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 p-5 z-50 hc-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-slate-900 text-sm">Accesibilidad (WCAG 2.2)</h3>
+            <button onclick="toggleA11yMenu()" class="text-xs text-slate-500 hover:text-slate-800">Cerrar ✕</button>
+          </div>
+
+          <!-- Tamaño de la letra: normal, grande o muy grande -->
+          <div class="mb-4">
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Tamaño de la letra</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setFontSize('normal')" id="font-normal" class="px-2.5 py-1.5 text-xs rounded-lg border border-blue-600 bg-blue-50 text-blue-700 font-semibold">Normal</button>
+              <button onclick="setFontSize('large')" id="font-large" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Grande</button>
+              <button onclick="setFontSize('xlarge')" id="font-xlarge" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">Muy grande</button>
+            </div>
+          </div>
+
+          <!-- Contraste alto -->
+          <div class="mb-4 flex items-center justify-between pt-3 border-t border-slate-100">
+            <div>
+              <p class="text-xs font-semibold text-slate-800">Contraste alto</p>
+              <p class="text-xs text-slate-500 hc-muted">Texto más oscuro y bordes marcados</p>
+            </div>
+            <button id="btn-contrast" onclick="toggleHighContrast()" role="switch" aria-checked="false" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100">
+              Desactivado
+            </button>
+          </div>
+
+          <!-- Preferencia Multimodal DUA por defecto -->
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">¿Cómo entiendes mejor? (Formato DUA)</label>
+            <select id="default-modality-select" onchange="setPreferredModality(this.value)" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800">
+              <option value="texto">📝 Texto paso a paso (Lectura fácil)</option>
+              <option value="imagen">🖼️ Con imágenes y pictogramas</option>
+              <option value="audio">🔊 Con audio (Escuchar en voz alta)</option>
+              <option value="video">🎬 Con video demostrativo</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1">
+
+    <!-- ==========================================
+         VISTA 1: INICIO (Fiel a image.png + Multimodalidad DUA)
+         ========================================== -->
+    <section id="tab-inicio" class="hero-gradient pb-16">
+      <div class="max-w-3xl mx-auto px-6 pt-12 pb-8 text-center">
+        <!-- Eyebrow -->
+        <p class="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-blue-600 mb-3">
+          <span>✨</span> TU ESPACIO PARA APRENDER MEJOR
+        </p>
+
+        <!-- Saludo Serif como en Figma -->
+        <h1 class="font-serif-display text-4xl sm:text-5xl text-slate-900 leading-tight mb-4">
+          Hola, ¿en qué te puedo<br />
+          <span class="italic text-blue-600 font-normal">ayudar hoy?</span>
+        </h1>
+
+        <p class="text-slate-600 hc-muted text-base max-w-xl mx-auto mb-8 leading-relaxed">
+          Cuéntame qué necesitas. Te explicaré de forma clara, paso a paso y sin complicaciones.
+        </p>
+
+        <!-- Tarjeta de Pregunta (Figma) + Selector Multimodal DUA -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 p-6 text-left hc-card">
+          <div class="flex items-center justify-between mb-2">
+            <label for="question-input" class="block text-sm font-bold text-slate-800">
+              Escribe tu pregunta
+            </label>
+            <button onclick="startVoiceInput()" id="btn-mic" class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-full transition-colors" title="Dictar pregunta con tu voz">
+              <span>🎙️</span> <span id="mic-label">Dictar por voz</span>
+            </button>
+          </div>
+
+          <textarea
+            id="question-input"
+            rows="3"
+            placeholder="Por ejemplo: No sé cómo empezar mi tarea de historia..."
+            class="w-full resize-none border-0 focus:ring-0 text-slate-800 placeholder-slate-400 text-base bg-transparent p-0 mb-3 focus:outline-none"
+          ></textarea>
+
+          <!-- Selector Multimodal: ¿Cómo prefieres la explicación? -->
+          <div class="bg-slate-50/90 rounded-xl p-3 mb-4 border border-slate-200/70">
+            <span class="block text-xs font-semibold text-slate-600 hc-muted mb-2">
+              ¿Cómo prefieres recibir esta respuesta? (Puedes cambiarlo después):
+            </span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Formato de respuesta preferido">
+              <button type="button" onclick="selectModality('texto')" id="mod-btn-texto" class="modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-blue-600 bg-blue-600 text-white shadow-sm transition-all">
+                <span>📝</span> <span>Texto claro</span>
+              </button>
+              <button type="button" onclick="selectModality('imagen')" id="mod-btn-imagen" class="modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all">
+                <span>🖼️</span> <span>Imágenes</span>
+              </button>
+              <button type="button" onclick="selectModality('audio')" id="mod-btn-audio" class="modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all">
+                <span>🔊</span> <span>Audio / Voz</span>
+              </button>
+              <button type="button" onclick="selectModality('video')" id="mod-btn-video" class="modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all">
+                <span>🎬</span> <span>Video</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-100">
+            <p class="text-xs text-slate-400 hc-muted">
+              No necesitas escribir perfecto. Estoy aquí para ayudarte.
+            </p>
+            <button
+              onclick="submitQuestion()"
+              class="hc-btn-primary inline-flex items-center justify-center gap-2 bg-[#94a8c4] hover:bg-blue-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors shadow-sm"
+            >
+              <span>Preguntar</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTENEDOR DE RESPUESTA MULTIMODAL DE IMPULSA (Se muestra al preguntar o elegir tarjeta) -->
+      <div id="response-container" class="hidden max-w-4xl mx-auto px-6 mb-12">
+        <div class="bg-white rounded-2xl shadow-lg border border-blue-200 p-6 sm:p-8 hc-card">
+
+          <!-- Cabecera de la respuesta: Pregunta + Nivel de detalle + Escuchar -->
+          <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-blue-600 mb-1" id="resp-category-label">
+                GUÍA PASO A PASO
+              </span>
+              <h2 class="text-xl font-bold text-slate-900" id="resp-title">
+                Cómo empezar y dividir tu tarea de historia
+              </h2>
+            </div>
+
+            <!-- Controles requeridos: Más breve | Normal | Más detallada + Guardar -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl border border-slate-200 p-1 bg-slate-50" role="group" aria-label="Nivel de detalle de la explicación">
+                <button onclick="setDetailLevel('breve')" id="detail-breve" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                  Más breve
+                </button>
+                <button onclick="setDetailLevel('normal')" id="detail-normal" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-sm transition-colors">
+                  Normal
+                </button>
+                <button onclick="setDetailLevel('detallada')" id="detail-detallada" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                  Más detallada
+                </button>
+              </div>
+
+              <button onclick="saveCurrentStrategy()" id="btn-save-strategy" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition-colors">
+                <span>⭐</span> <span id="save-strategy-label">Guardar estrategia</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- PESTAÑAS MULTIMODALES EN TIEMPO REAL (Texto | Imágenes/Pictogramas | Audio | Video) -->
+          <div class="mt-5 mb-6">
+            <p class="text-xs font-semibold text-slate-500 hc-muted mb-2">
+              Elige cómo quieres ver o escuchar esta explicación:
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button onclick="selectModality('texto')" id="resp-tab-texto" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-blue-700 font-semibold text-xs transition-all">
+                <span>📝</span> <span>1. Paso a paso (Texto)</span>
+              </button>
+              <button onclick="selectModality('imagen')" id="resp-tab-imagen" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-all">
+                <span>🖼️</span> <span>2. Con Imágenes</span>
+              </button>
+              <button onclick="selectModality('audio')" id="resp-tab-audio" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-all">
+                <span>🔊</span> <span>3. Escuchar Audio</span>
+              </button>
+              <button onclick="selectModality('video')" id="resp-tab-video" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-all">
+                <span>🎬</span> <span>4. Ver Video</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 1. VISTA MODO TEXTO (Lectura fácil + Pasos numerados) -->
+          <div id="view-modality-texto" class="space-y-4">
+            <div class="bg-blue-50/60 border border-blue-100 rounded-xl p-4">
+              <p class="text-xs font-bold uppercase text-blue-700 mb-1">Idea principal</p>
+              <p id="resp-main-idea" class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed"></p>
+            </div>
+            <div id="resp-steps-list" class="space-y-3"></div>
+          </div>
+
+          <!-- 2. VISTA MODO IMÁGENES Y PICTOGRAMAS (Estilo ARASAAC / Visual Thinking) -->
+          <div id="view-modality-imagen" class="hidden">
+            <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 mb-4 flex items-center justify-between">
+              <div>
+                <p class="text-xs font-bold uppercase text-amber-800">Apoyo visual y pictogramas (ARASAAC / DUA)</p>
+                <p class="text-xs text-amber-900 mt-0.5">Cada tarjeta muestra una sola acción con apoyo gráfico para facilitar la comprensión.</p>
+              </div>
+              <span class="text-2xl">🎨</span>
+            </div>
+            <div id="resp-visual-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          </div>
+
+          <!-- 3. VISTA MODO AUDIO / VOZ (Lectura en voz alta sincronizada) -->
+          <div id="view-modality-audio" class="hidden">
+            <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-6 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto mb-3 shadow-md text-2xl">
+                🔊
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1">Escuchar explicación en voz alta</h3>
+              <p class="text-xs text-slate-600 hc-muted mb-5 max-w-md mx-auto">
+                Puedes escuchar los pasos con voz clara. Ajusta la velocidad si necesitas que hable más despacio.
+              </p>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 mb-5">
+                <button onclick="speakCurrentResponse()" id="btn-tts-play" class="hc-btn-primary inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-colors">
+                  <span>▶️</span> <span id="tts-btn-text">Escuchar ahora</span>
+                </button>
+                <button onclick="stopSpeech()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors">
+                  <span>⏹️</span> <span>Detener</span>
+                </button>
+                <div class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-xl px-3 py-1.5">
+                  <span class="text-xs text-slate-600 font-medium">Velocidad:</span>
+                  <button onclick="setSpeechRate(0.8)" id="rate-08" class="text-xs px-2 py-1 rounded bg-slate-100 text-slate-700">Lenta (0.8x)</button>
+                  <button onclick="setSpeechRate(1)" id="rate-10" class="text-xs px-2 py-1 rounded bg-indigo-600 text-white font-semibold">Normal (1x)</button>
+                </div>
+              </div>
+
+              <!-- Guion de lectura fácil resaltado para seguimiento auditivo -->
+              <div id="audio-transcript-box" class="text-left bg-white rounded-xl p-4 border border-indigo-100 space-y-2 text-sm text-slate-800"></div>
+            </div>
+          </div>
+
+          <!-- 4. VISTA MODO VIDEO DEMOSTRATIVO (Con subtítulos accesibles y guía visual) -->
+          <div id="view-modality-video" class="hidden">
+            <div class="bg-slate-900 rounded-2xl overflow-hidden text-white shadow-md">
+              <div class="p-6 sm:p-8 flex flex-col items-center text-center relative">
+                <span class="text-xs uppercase tracking-widest bg-blue-600/90 text-white px-3 py-1 rounded-full font-semibold mb-4">
+                  Cápsula de Video Accesible · Con Subtítulos y Lengua de Señas (LSE/LSM)
+                </span>
+
+                <!-- Escena animada interactiva del paso actual del video -->
+                <div id="video-stage" class="w-full max-w-xl bg-slate-800/90 border border-slate-700 rounded-xl p-6 mb-4 min-h-[180px] flex flex-col items-center justify-center">
+                  <div id="video-step-icon" class="text-5xl mb-3">🎯</div>
+                  <p id="video-step-title" class="text-lg font-bold text-white mb-2">Paso 1 de la cápsula</p>
+                  <p id="video-subtitle-box" class="text-sm bg-black/80 text-yellow-300 px-4 py-2 rounded-lg font-medium max-w-lg">
+                    [Subtítulos activados]: Haz clic en Reproducir cápsula para ver la demostración paso a paso.
+                  </p>
+                </div>
+
+                <!-- Controles del reproductor de video -->
+                <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+                  <button onclick="playSimulatedVideo()" id="btn-video-play" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition-colors">
+                    <span>▶️</span> <span id="video-play-label">Reproducir cápsula (4 pasos)</span>
+                  </button>
+                  <button onclick="prevVideoStep()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">
+                    ⏮️ Paso anterior
+                  </button>
+                  <button onclick="nextVideoStep()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium">
+                    ⏭️ Siguiente paso
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPOSITORIOS EDUCATIVOS ESTRUCTURADOS VINCULADOS A ESTA RESPUESTA -->
+          <div class="mt-7 pt-6 border-t border-slate-200/80">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                  <span>📚</span> Recursos verificados del Repositorio Educativo
+                </h3>
+                <p class="text-xs text-slate-500 hc-muted">
+                  Materiales estructurados seleccionados para complementar esta explicación:
+                </p>
+              </div>
+              <button onclick="switchTab('recursos')" class="text-xs font-semibold text-blue-600 hover:underline">
+                Ver todo el repositorio →
+              </button>
+            </div>
+            <div id="resp-repo-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- MÓDULO DE RETROALIMENTACIÓN DEL USUARIO (Requerimiento Funcional 7 y Paso 5 de Ayuda) -->
+          <div class="mt-6 pt-5 border-t border-slate-100 bg-slate-50/70 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 p-6 rounded-b-2xl">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold text-slate-800">5. Valora esta respuesta para ayudarnos a mejorar</p>
+                <p class="text-xs text-slate-500 hc-muted">¿Fue clara, útil y fácil de entender? (Se guarda sin datos personales)</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2" id="feedback-buttons">
+                <button onclick="submitFeedback('Muy clara y útil')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-300 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-colors">
+                  <span>😊</span> <span>Muy clara y útil</span>
+                </button>
+                <button onclick="submitFeedback('Algo confusa')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-300 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-colors">
+                  <span>😐</span> <span>Algo confusa</span>
+                </button>
+                <button onclick="submitFeedback('Necesito más apoyo')" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition-colors">
+                  <span>🙋</span> <span>Necesito más apoyo</span>
+                </button>
+              </div>
+            </div>
+            <p id="feedback-confirm" class="hidden mt-3 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+              ¡Gracias por tu valoración! Tu respuesta nos ayuda a mejorar la claridad del asistente.
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SECCIÓN DE 4 TARJETAS INFERIORES (Fiel a image.png) -->
+      <div class="max-w-4xl mx-auto px-6 mt-6">
+        <p class="text-xs font-bold tracking-widest uppercase text-blue-600 mb-1">
+          TAMBIÉN PUEDES EMPEZAR POR AQUÍ
+        </p>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+          <h2 class="font-serif-display text-2xl sm:text-3xl text-slate-900">
+            ¿Qué necesitas hacer?
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 hc-muted">
+            Elige una opción y te guiaré paso a paso.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Tarjeta 1: Organizar mi tiempo -->
+          <button onclick="loadPresetTopic('tiempo')" class="text-left bg-white hover:border-blue-400 hover:shadow-md transition-all rounded-2xl p-5 border border-slate-200/90 flex flex-col justify-between hc-card group">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4 font-bold text-lg">
+                📅
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5 group-hover:text-blue-600 transition-colors">
+                Organizar mi tiempo
+              </h3>
+              <p class="text-xs text-slate-500 hc-muted leading-relaxed">
+                Crea un plan de estudio realista con descansos y bloques cortos.
+              </p>
+            </div>
+            <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Ver pasos →</span>
+          </button>
+
+          <!-- Tarjeta 2: Entender una instrucción -->
+          <button onclick="loadPresetTopic('instruccion')" class="text-left bg-white hover:border-blue-400 hover:shadow-md transition-all rounded-2xl p-5 border border-slate-200/90 flex flex-col justify-between hc-card group">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4 font-bold text-lg">
+                💬
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5 group-hover:text-blue-600 transition-colors">
+                Entender una instrucción
+              </h3>
+              <p class="text-xs text-slate-500 hc-muted leading-relaxed">
+                Aclara qué te están pidiendo en una consigna o rúbrica escolar.
+              </p>
+            </div>
+            <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Ver pasos →</span>
+          </button>
+
+          <!-- Tarjeta 3: Planificar una tarea -->
+          <button onclick="loadPresetTopic('tarea')" class="text-left bg-white hover:border-blue-400 hover:shadow-md transition-all rounded-2xl p-5 border border-slate-200/90 flex flex-col justify-between hc-card group">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 font-bold text-lg">
+                🪜
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5 group-hover:text-blue-600 transition-colors">
+                Planificar una tarea
+              </h3>
+              <p class="text-xs text-slate-500 hc-muted leading-relaxed">
+                Divide una tarea larga o compleja en pasos pequeños y numerados.
+              </p>
+            </div>
+            <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Ver pasos →</span>
+          </button>
+
+          <!-- Tarjeta 4: Aprender por mi cuenta -->
+          <button onclick="loadPresetTopic('autonomo')" class="text-left bg-white hover:border-blue-400 hover:shadow-md transition-all rounded-2xl p-5 border border-slate-200/90 flex flex-col justify-between hc-card group">
+            <div>
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 font-bold text-lg">
+                🧠
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1.5 group-hover:text-blue-600 transition-colors">
+                Aprender por mi cuenta
+              </h3>
+              <p class="text-xs text-slate-500 hc-muted leading-relaxed">
+                Descubre estrategias visuales, de audio y resúmenes para estudiar mejor.
+              </p>
+            </div>
+            <span class="mt-4 inline-block text-xs font-semibold text-blue-600">Ver pasos →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 2: RECURSOS / REPOSITORIOS EDUCATIVOS ESTRUCTURADOS
+         ========================================== -->
+    <section id="tab-recursos" class="hidden max-w-4xl mx-auto px-6 py-12">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs font-bold tracking-widest uppercase text-blue-600 mb-1">
+            BIBLIOTECA DE ESTRATEGIAS Y REPOSITORIOS ESTRUCTURADOS
+          </p>
+          <h1 class="text-3xl font-bold text-slate-900">Recursos educativos</h1>
+          <p class="text-sm text-slate-600 hc-muted mt-1">
+            Explora guías en lectura fácil, pictogramas (ARASAAC), audios, videos REA y plantillas para tu LMS (Moodle / Classroom).
+          </p>
+        </div>
+        <button onclick="toggleRepoModal()" class="hc-btn-primary self-start inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-colors">
+          <span>➕</span> <span>Agregar recurso al repositorio (JSON)</span>
+        </button>
+      </div>
+
+      <!-- Filtros por formato multimodal y por fuente de repositorio -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-6 hc-card flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por formato multimodal">
+          <span class="text-xs font-semibold text-slate-600 mr-1">Formato:</span>
+          <button onclick="filterRepo('todos')" id="filter-todos" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white">Todos</button>
+          <button onclick="filterRepo('texto')" id="filter-texto" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">📝 Lectura Fácil / PDF</button>
+          <button onclick="filterRepo('imagen')" id="filter-imagen" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">🖼️ Pictogramas ARASAAC</button>
+          <button onclick="filterRepo('audio')" id="filter-audio" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">🔊 Audio-guías</button>
+          <button onclick="filterRepo('video')" id="filter-video" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">🎬 Videos REA</button>
+        </div>
+      </div>
+
+      <!-- Grid de tarjetas del repositorio estructurado -->
+      <div id="repo-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <!-- Modal para programar/agregar nuevo recurso estructurado al repositorio -->
+      <div id="repo-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 hc-card">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-slate-900 text-base">Añadir recurso al Repositorio Estructurado</h3>
+            <button onclick="toggleRepoModal()" class="text-xs text-slate-500 hover:text-slate-800">Cerrar ✕</button>
+          </div>
+          <p class="text-xs text-slate-600 hc-muted mb-4">
+            Así puedes programar e inyectar nuevos recursos educativos estructurados para que la IA los utilice en sus respuestas:
+          </p>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Título del recurso</label>
+              <input id="new-repo-title" type="text" placeholder="Ej: Plantilla visual para exámenes finales" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Categoría</label>
+                <select id="new-repo-cat" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                  <option value="tiempo">Organizar mi tiempo</option>
+                  <option value="instruccion">Entender una instrucción</option>
+                  <option value="tarea">Planificar una tarea</option>
+                  <option value="autonomo">Aprender por mi cuenta</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Formato Multimodal (DUA)</label>
+                <select id="new-repo-mod" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                  <option value="texto">📝 Texto / Guía PDF</option>
+                  <option value="imagen">🖼️ Pictograma / Infografía</option>
+                  <option value="audio">🔊 Pista de Audio</option>
+                  <option value="video">🎬 Video Educativo</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Fuente / Repositorio origen</label>
+              <input id="new-repo-source" type="text" placeholder="Ej: Repositorio ARASAAC / Moodle Institucional / REA" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">Descripción en lenguaje claro</label>
+              <textarea id="new-repo-desc" rows="2" placeholder="Explica en una oración sencilla cómo ayuda al estudiante..." class="w-full border border-slate-300 rounded-lg px-3 py-2"></textarea>
+            </div>
+          </div>
+          <div class="mt-5 flex justify-end gap-2">
+            <button onclick="toggleRepoModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancelar</button>
+            <button onclick="addNewRepoItem()" class="hc-btn-primary px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold">Guardar en el repositorio</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 3: MIS ESTRATEGIAS (Fiel a image_2.png)
+         ========================================== -->
+    <section id="tab-estrategias" class="hidden max-w-3xl mx-auto px-6 py-12">
+      <div class="flex items-start justify-between gap-4 mb-8">
+        <div>
+          <p class="text-xs font-bold tracking-widest uppercase text-blue-600 mb-1">
+            TU ESPACIO
+          </p>
+          <h1 class="text-3xl font-bold text-slate-900 mb-2">Mis estrategias</h1>
+          <p class="text-sm text-slate-600 hc-muted">
+            Aquí encuentras tus consultas anteriores y las estrategias que guardaste. Hola, estudiante.
+          </p>
+        </div>
+        <button class="px-4 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 hc-card">
+          Cerrar sesión
+        </button>
+      </div>
+
+      <!-- Tus consultas -->
+      <div class="mb-8">
+        <h2 class="text-base font-bold text-slate-900 mb-3">Tus consultas</h2>
+        <div id="queries-history-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Estrategias guardadas -->
+      <div>
+        <h2 class="text-base font-bold text-slate-900 mb-3">Estrategias guardadas</h2>
+        <div id="saved-strategies-list"></div>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VISTA 4: AYUDA (Fiel a image_3.png)
+         ========================================== -->
+    <section id="tab-ayuda" class="hidden max-w-2xl mx-auto px-6 py-12">
+      <p class="text-xs font-bold tracking-widest uppercase text-blue-600 mb-1">
+        AYUDA
+      </p>
+      <h1 class="text-3xl font-bold text-slate-900 mb-2">Cómo usar impulsa</h1>
+      <p class="text-sm text-slate-600 hc-muted mb-6 leading-relaxed">
+        Soy un asistente para tu estudio. Te explico las cosas en lenguaje claro y te ayudo a organizar tus tareas en texto, imágenes, audio o video. Puedes empezar por aquí.
+      </p>
+
+      <!-- Cinco pasos para usar el asistente -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 mb-8 shadow-xs hc-card">
+        <h2 class="font-bold text-slate-900 text-base mb-4">Cinco pasos para usar el asistente</h2>
+        <ol class="space-y-3 text-sm text-slate-700 mb-6">
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+            <span>Escribe o dicta tu pregunta en el recuadro. Puedes escribir con tus palabras.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+            <span>Elige cómo prefieres aprender hoy (<strong>Texto, Imágenes, Audio o Video</strong>) y toca «Preguntar».</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+            <span>Revisa la explicación paso a paso y los recursos recomendados del repositorio educativo.</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">4</span>
+            <span>Si la respuesta es muy larga, toca «Más breve». Si necesitas más detalle, toca «Más detallada».</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="w-6 h-6 rounded-full bg-blue-50 text-blue-600 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">5</span>
+            <span>Valora la respuesta para ayudarnos a mejorar.</span>
+          </li>
+        </ol>
+        <button onclick="switchTab('inicio')" class="hc-btn-primary bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full transition-colors">
+          Hacer una pregunta
+        </button>
+      </div>
+
+      <!-- Accesibilidad -->
+      <div class="mb-8">
+        <h2 class="font-bold text-slate-900 text-base mb-2">Accesibilidad</h2>
+        <p class="text-xs text-slate-600 hc-muted mb-3">
+          La interfaz sigue criterios básicos de accesibilidad (WCAG 2.2) y Diseño Universal para el Aprendizaje (DUA), pensados para la comprensión y la facilidad de uso.
+        </p>
+        <ul class="space-y-2 text-xs text-slate-700 list-disc pl-5">
+          <li><strong>Tamaño de la letra:</strong> normal, grande o muy grande. Se cambia con el botón de ajustes (⚙️) del encabezado.</li>
+          <li><strong>Contraste alto:</strong> texto más oscuro y bordes más marcados.</li>
+          <li><strong>Respuestas multimodales:</strong> cada explicación puede leerse en pasos cortos, verse con pictogramas, escucharse con el botón «Escuchar» o verse en video con subtítulos.</li>
+          <li><strong>Navegación con teclado:</strong> puedes moverte con la tecla Tab y activar con Enter.</li>
+          <li><strong>Estructura consistente:</strong> los títulos, las listas y los botones están siempre en el mismo lugar.</li>
+        </ul>
+      </div>
+
+      <!-- Tus datos -->
+      <div class="mb-8">
+        <h2 class="font-bold text-slate-900 text-base mb-2">Tus datos</h2>
+        <div class="space-y-1.5 text-xs text-slate-600 hc-muted">
+          <p>No necesitas escribir tu nombre, tu colegio ni datos personales para preguntar.</p>
+          <p>Tus consultas solo las puedes ver tú, si inicias sesión.</p>
+          <p>Las valoraciones se guardan sin datos personales para mejorar el asistente.</p>
+          <p>Puedes usar el asistente sin iniciar sesión; en ese caso no se guarda el historial.</p>
+        </div>
+      </div>
+
+      <!-- Lo que el asistente no hace -->
+      <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-5 hc-card">
+        <h2 class="font-bold text-slate-900 text-sm mb-2">Lo que el asistente no hace</h2>
+        <div class="space-y-1.5 text-xs text-slate-700">
+          <p>Puede equivocarse: revisa siempre la información con tu docente.</p>
+          <p>No reemplaza a tu docente, tutor ni profesional de apoyo.</p>
+          <p>No da diagnósticos ni consejos médicos.</p>
+          <p>No hace tus tareas por ti: te ayuda a entender y a organizarte.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA ÉTICO Y DE NAVEGACIÓN (Fiel a image_2.png e image_3.png) -->
+  <footer class="bg-white border-t border-slate-200/80 mt-auto">
+    <div class="max-w-4xl mx-auto px-6 py-8">
+      <p class="text-xs text-slate-600 hc-muted max-w-xl mb-6 leading-relaxed">
+        <strong class="text-slate-900">El asistente puede equivocarse.</strong> Sus respuestas son una guía para tu estudio y no reemplazan a tu docente, tutor ni profesional de apoyo.
+      </p>
+      <div class="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500 hc-muted">
+        <span>impulsa · Asistente educativo accesible</span>
+        <div class="flex flex-wrap items-center gap-5">
+          <button onclick="switchTab('ayuda')" class="hover:text-slate-900">Ayuda y accesibilidad</button>
+          <button onclick="switchTab('recursos')" class="hover:text-slate-900">Estrategias de estudio</button>
+          <button onclick="switchTab('estrategias')" class="hover:text-slate-900">Mis estrategias</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- LÓGICA INTERACTIVA: BASE DE CONOCIMIENTO MULTIMODAL Y REPOSITORIO ESTRUCTURADO -->
+  <script>
+    // Estado global del prototipo
+    let currentTopicKey = 'tarea';
+    let currentModality = 'texto'; // 'texto' | 'imagen' | 'audio' | 'video'
+    let currentDetail = 'normal';  // 'breve' | 'normal' | 'detallada'
+    let speechRate = 1.0;
+    let videoStepIndex = 0;
+    let videoInterval = null;
+
+    // 1. REPOSITORIO EDUCATIVO ESTRUCTURADO (Fácilmente programable/extensible en JSON)
+    const REPOSITORIO_EDUCATIVO = [
+      {
+        id: 'repo-1',
+        categoria: 'tiempo',
+        modalidad: 'imagen',
+        icono: '⏱️',
+        titulo: 'Tablero visual Pomodoro (20 min estudio / 5 min descanso)',
+        fuente: 'Repositorio Pictogramas ARASAAC',
+        descripcion: 'Secuencia de pictogramas claros para organizar bloques cortos de concentración sin agotamiento.'
+      },
+      {
+        id: 'repo-2',
+        categoria: 'tiempo',
+        modalidad: 'texto',
+        icono: '📅',
+        titulo: 'Plantilla de agenda semanal de lectura fácil',
+        fuente: 'Repositorio Docente / Moodle Accesible',
+        descripcion: 'Tabla sencilla con máximo 3 prioridades por día para evitar sobrecarga cognitiva.'
+      },
+      {
+        id: 'repo-3',
+        categoria: 'instruccion',
+        modalidad: 'audio',
+        icono: '🎧',
+        titulo: 'Audio-guía: Cómo identificar los verbos clave de un examen',
+        fuente: 'Repositorio REA / Audio Educativo',
+        descripcion: 'Explicación narrada de 2 minutos sobre qué significa «comparar», «resumir» y «justificar».'
+      },
+      {
+        id: 'repo-4',
+        categoria: 'instruccion',
+        modalidad: 'imagen',
+        icono: '🔍',
+        titulo: 'Diccionario visual de instrucciones académicas',
+        fuente: 'ARASAAC + Guía DUA Universitaria',
+        descripcion: 'Tarjetas con ejemplos visuales de qué espera el profesor en cada tipo de consigna.'
+      },
+      {
+        id: 'repo-5',
+        categoria: 'tarea',
+        modalidad: 'video',
+        icono: '🎬',
+        titulo: 'Video paso a paso: Cómo dividir un ensayo o proyecto en 4 partes',
+        fuente: 'Cápsulas REA con Subtítulos y Lengua de Señas',
+        descripcion: 'Demostración animada para pasar de una hoja en blanco a un esquema concreto.'
+      },
+      {
+        id: 'repo-6',
+        categoria: 'tarea',
+        modalidad: 'texto',
+        icono: '✅',
+        titulo: 'Lista de verificación (Checklist) antes de entregar en Classroom/Moodle',
+        fuente: 'Guía de Apoyo Psicopedagógico',
+        descripcion: 'Pasos numerados para comprobar que tu tarea cumple todo lo solicitado.'
+      },
+      {
+        id: 'repo-7',
+        categoria: 'autonomo',
+        modalidad: 'imagen',
+        icono: '🗺️',
+        titulo: 'Plantilla de Mapa Mental con colores e iconos',
+        fuente: 'Repositorio de Aprendizaje Visual DUA',
+        descripcion: 'Estructura central para conectar ideas usando dibujos y palabras clave en lugar de párrafos largos.'
+      },
+      {
+        id: 'repo-8',
+        categoria: 'autonomo',
+        modalidad: 'audio',
+        icono: '🎙️',
+        titulo: 'Técnica de auto-explicación en nota de voz',
+        fuente: 'Biblioteca de Estrategias Autónomas',
+        descripcion: 'Aprende a grabar un audio de 1 minuto explicando el tema con tus propias palabras.'
+      }
+    ];
+
+    // 2. BASE DE CONOCIMIENTO MULTIMODAL POR TEMA (Con niveles Breve, Normal y Detallada)
+    const BASE_CONOCIMIENTO = {
+      tiempo: {
+        etiqueta: 'ORGANIZAR MI TIEMPO',
+        titulo: 'Cómo organizar tu sesión de estudio sin agobiarte',
+        ideaPrincipal: 'No intentes estudiar todo el mismo día. Estudia en bloques cortos de 20 minutos con descansos de 5 minutos.',
+        pasos: {
+          breve: [
+            'Elige una sola materia o tarea para hoy.',
+            'Pon un temporizador de 20 minutos y estudia sin distracciones.',
+            'Descansa 5 minutos lejos de la pantalla.'
+          ],
+          normal: [
+            'Elige una sola tarea prioritaria para empezar hoy y guarda el resto.',
+            'Prepara tu espacio: deja sobre la mesa solo lo que vas a usar.',
+            'Activa un reloj de 20 minutos y concéntrate únicamente en el primer paso.',
+            'Cuando suene la alarma, descansa 5 minutos: toma agua o estírate.',
+            'Marca con un visto bueno (✓) lo que lograste avanzar.'
+          ],
+          detallada: [
+            'Paso 1 — Elige tu prioridad: Revisa tus entregas de la semana y escoge solo una tarea para esta hora. Evita hacer varias cosas a la vez.',
+            'Paso 2 — Despeja tu mesa y pantalla: Cierra pestañas que no necesites y silencia notificaciones durante 20 minutos.',
+            'Paso 3 — Bloque corto (Técnica Pomodoro adaptada): Trabaja durante 20 minutos seguidos en una meta pequeña (por ejemplo, leer 2 páginas).',
+            'Paso 4 — Pausa activa de 5 minutos: Levántate, respira profundo y descansa la vista antes de decidir si harás otro bloque.',
+            'Paso 5 — Registro positivo: Anota qué parte terminaste para ver tu progreso real.'
+          ]
+        },
+        pictogramas: [
+          { icono: '🎯', titulo: '1. Una sola tarea', texto: 'Escoge solo 1 tema para empezar hoy.' },
+          { icono: '⏲️', titulo: '2. Reloj de 20 min', texto: 'Trabaja un bloque corto de 20 minutos.' },
+          { icono: '🧘', titulo: '3. Pausa de 5 min', texto: 'Descansa la mente, toma agua y respira.' },
+          { icono: '⭐', titulo: '4. Celebra tu avance', texto: 'Marca tu progreso en tu lista.' }
+        ]
+      },
+      instruccion: {
+        etiqueta: 'ENTENDER UNA INSTRUCCIÓN',
+        titulo: 'Cómo entender exactamente qué te pide una consigna escolar',
+        ideaPrincipal: 'Toda instrucción académica tiene tres partes: qué debes hacer (el verbo), sobre qué tema y en qué formato entregarlo.',
+        pasos: {
+          breve: [
+            'Lee la instrucción completa una vez con calma.',
+            'Subraya el verbo principal (por ejemplo: resumir, comparar, explicar).',
+            'Anota qué debes entregar y la fecha límite.'
+          ],
+          normal: [
+            'Lee la instrucción despacio y separa cada oración en un renglón distinto.',
+            'Busca la palabra de acción (verbo): ¿te pide resumir, dar tu opinión, hacer un esquema o resolver problemas?',
+            'Identifica el tema central: ¿sobre qué lectura o clase trata?',
+            'Revisa el formato de entrega: ¿es un documento, una presentación, un audio o un cuestionario?',
+            'Si una palabra no se entiende, pregúntame qué significa o consulta con tu docente.'
+          ],
+          detallada: [
+            'Paso 1 — Divide el texto: Si el profesor escribió un párrafo largo, sepáralo en frases cortas con viñetas.',
+            'Paso 2 — Resalta con color el verbo clave: «Explicar» significa contar el cómo y el porqué con tus palabras; «Comparar» significa mencionar semejanzas y diferencias.',
+            'Paso 3 — Ubica los requisitos concretos: ¿Cuántas páginas o puntos pide? ¿Qué materiales de clase debes usar?',
+            'Paso 4 — Comprueba la fecha y el lugar de entrega (Moodle, Classroom o en clase).',
+            'Paso 5 — Valida tu comprensión: Escribe en una frase sencilla «Lo que tengo que hacer es...» antes de empezar.'
+          ]
+        },
+        pictogramas: [
+          { icono: '✂️', titulo: '1. Separar en frases', texto: 'Divide el párrafo largo en oraciones cortas.' },
+          { icono: '🖍️', titulo: '2. Subrayar el verbo', texto: 'Identifica si pide resumir, explicar o comparar.' },
+          { icono: '📄', titulo: '3. Ver qué entregar', texto: 'Revisa si debes entregar texto, esquema o video.' },
+          { icono: '🙋', titulo: '4. Preguntar dudas', texto: 'Si algo sigue confuso, consulta a tu docente.' }
+        ]
+      },
+      tarea: {
+        etiqueta: 'PLANIFICAR UNA TAREA',
+        titulo: 'Cómo dividir una tarea compleja en pasos sencillos',
+        ideaPrincipal: 'No necesitas terminar toda la tarea hoy. Si la divides en 4 pasos pequeños, es mucho más fácil empezar.',
+        pasos: {
+          breve: [
+            'Lee qué te pide la tarea y reúne tu material.',
+            'Escribe 3 ideas principales en borrador.',
+            'Redacta o arma tu entrega paso a paso y revísala.'
+          ],
+          normal: [
+            'Entiende la meta: escribe en una sola línea de qué trata tu tarea.',
+            'Reúne los materiales: abre tus apuntes, lecturas o recursos del repositorio que vas a necesitar.',
+            'Haz una lluvia de 3 ideas principales sin preocuparte todavía por que quede perfecto.',
+            'Desarrolla una idea a la vez siguiendo un orden claro (Inicio, Desarrollo y Conclusión).',
+            'Revisa tu trabajo con calma antes de enviarlo.'
+          ],
+          detallada: [
+            'Paso 1 — Define el objetivo en una frase: Por ejemplo, «Escribir una página sobre las causas de la Revolución Industrial».',
+            'Paso 2 — Busca tu material de apoyo: Selecciona solo 1 o 2 fuentes confiables del repositorio educativo para no saturarte de información.',
+            'Paso 3 — Crea un esqueleto o guion pequeño: Anota 3 subtítulos o preguntas que responderás en tu tarea.',
+            'Paso 4 — Completa cada sección por separado: Concéntrate primero en el punto 1; cuando termines, pasa al punto 2.',
+            'Paso 5 — Revisión final accesible: Escucha tu propio texto en voz alta para notar si se entiende bien y súbelo a tu plataforma.'
+          ]
+        },
+        pictogramas: [
+          { icono: '🧭', titulo: '1. Definir la meta', texto: 'Escribe en una frase corta qué vas a hacer.' },
+          { icono: '📚', titulo: '2. Reunir material', texto: 'Ten a mano solo 1 o 2 apuntes claros.' },
+          { icono: '🧩', titulo: '3. Dividir en 3 partes', texto: 'Avanza parte por parte: Inicio, Medio y Final.' },
+          { icono: '🚀', titulo: '4. Revisar y entregar', texto: 'Comprueba los pasos y envía tu tarea.' }
+        ]
+      },
+      autonomo: {
+        etiqueta: 'APRENDER POR MI CUENTA',
+        titulo: 'Estrategias para estudiar a tu propio ritmo según cómo entiendes mejor',
+        ideaPrincipal: 'Cada persona aprende diferente: puedes transformar un texto largo en dibujos, en un audio grabado por ti o en tarjetas cortas.',
+        pasos: {
+          breve: [
+            'Elige tu canal favorito: visual (dibujos), auditivo (voz) o práctico (ejemplos).',
+            'Extrae solo las 3 ideas más importantes del tema.',
+            'Explica el tema con tus propias palabras.'
+          ],
+          normal: [
+            'Identifica cómo te sientes más cómodo hoy: leyendo pasos cortos, viendo esquemas, escuchando o mirando un video.',
+            'Si el texto es muy largo, divídelo por subtítulos y lee solo una sección a la vez.',
+            'Transforma la información: haz un mapa visual con flechas o grábate explicando la idea en un audio de 1 minuto.',
+            'Usa ejemplos de la vida diaria para conectar lo que estás estudiando.',
+            'Pon a prueba lo aprendido respondiendo 2 preguntas sencillas.'
+          ],
+          detallada: [
+            'Paso 1 — Escoge tu modalidad DUA: Si te cansa leer mucho texto, activa el modo «Imágenes» o «Escuchar Audio» en Impulsa.',
+            'Paso 2 — Aplica la regla de las 3 ideas: De cualquier tema, anota únicamente los 3 conceptos clave con palabras sencillas.',
+            'Paso 3 — Crea tu propio apoyo visual o sonoro: Dibuja un esquema con iconos o explica el tema en voz alta como si se lo contaras a un amigo.',
+            'Paso 4 — Relaciona con algo que ya conoces: Busca un ejemplo cotidiano para recordar mejor el concepto.',
+            'Paso 5 — Guarda la estrategia que mejor te funcionó en «Mis estrategias» para usarla en tu próxima materia.'
+          ]
+        },
+        pictogramas: [
+          { icono: '🎨', titulo: '1. Elige tu formato', texto: 'Usa imágenes, audio, video o texto corto.' },
+          { icono: '🔑', titulo: '2. Tres ideas clave', texto: 'Quédate solo con lo esencial del tema.' },
+          { icono: '🗣️', titulo: '3. Con tus palabras', texto: 'Explícalo en voz alta o con un dibujo.' },
+          { icono: '💾', titulo: '4. Guarda tu estrategia', texto: 'Consérvala en tu biblioteca personal.' }
+        ]
+      }
+    };
+
+    // 3. HISTORIAL DE CONSULTAS Y ESTRATEGIAS GUARDADAS (Para la pestaña Mis estrategias)
+    let historialConsultas = [
+      {
+        pregunta: 'hola',
+        fecha: '9 de noviembre de 2026',
+        modo: 'Respuesta normal · Texto claro',
+        topicKey: 'tarea'
+      }
+    ];
+
+    let estrategiasGuardadas = [];
+
+    // Cambiar entre las 4 pestañas principales del encabezado
+    function switchTab(tabName) {
+      stopSpeech();
+      stopVideoInterval();
+      const tabs = ['inicio', 'recursos', 'estrategias', 'ayuda'];
+      tabs.forEach(t => {
+        const section = document.getElementById('tab-' + t);
+        const navBtn = document.getElementById('nav-' + t);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          navBtn.classList.add('border-blue-600', 'text-blue-600', 'font-semibold');
+          navBtn.classList.remove('border-transparent', 'text-slate-600');
+        } else {
+          section.classList.add('hidden');
+          navBtn.classList.remove('border-blue-600', 'text-blue-600', 'font-semibold');
+          navBtn.classList.add('border-transparent', 'text-slate-600');
+        }
+      });
+
+      if (tabName === 'recursos') renderRepoGrid('todos');
+      if (tabName === 'estrategias') renderMisEstrategias();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Seleccionar modalidad (Texto, Imagen, Audio, Video)
+    function selectModality(modality) {
+      currentModality = modality;
+      stopSpeech();
+      stopVideoInterval();
+
+      const modalities = ['texto', 'imagen', 'audio', 'video'];
+      modalities.forEach(m => {
+        // Botones del formulario inicial
+        const formBtn = document.getElementById('mod-btn-' + m);
+        if (formBtn) {
+          if (m === modality) {
+            formBtn.className = 'modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-blue-600 bg-blue-600 text-white shadow-sm transition-all';
+          } else {
+            formBtn.className = 'modality-pill flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition-all';
+          }
+        }
+
+        // Pestañas dentro de la tarjeta de respuesta
+        const respTab = document.getElementById('resp-tab-' + m);
+        const viewBox = document.getElementById('view-modality-' + m);
+        if (respTab && viewBox) {
+          if (m === modality) {
+            respTab.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 text-blue-700 font-semibold text-xs transition-all';
+            viewBox.classList.remove('hidden');
+          } else {
+            respTab.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-semibold text-xs transition-all';
+            viewBox.classList.add('hidden');
+          }
+        }
+      });
+
+      renderCurrentResponse();
+    }
+
+    // Cambiar nivel de detalle: Más breve | Normal | Más detallada
+    function setDetailLevel(level) {
+      currentDetail = level;
+      ['breve', 'normal', 'detallada'].forEach(l => {
+        const btn = document.getElementById('detail-' + l);
+        if (l === level) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-blue-600 shadow-sm transition-colors';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors';
+        }
+      });
+      renderCurrentResponse();
+    }
+
+    // Enviar pregunta libre desde la caja de texto
+    function submitQuestion() {
+      const input = document.getElementById('question-input');
+      const text = input.value.trim();
+      const queryText = text || 'No sé cómo empezar mi tarea de historia...';
+
+      // Clasificar automáticamente en una de las 4 categorías según palabras clave
+      const lower = queryText.toLowerCase();
+      if (lower.includes('tiempo') || lower.includes('horario') || lower.includes('concentr') || lower.includes('reloj')) {
+        currentTopicKey = 'tiempo';
+      } else if (lower.includes('instrucci') || lower.includes('consigna') || lower.includes('entiendo') || lower.includes('pide')) {
+        currentTopicKey = 'instruccion';
+      } else if (lower.includes('estudiar') || lower.includes('aprender') || lower.includes('examen') || lower.includes('memoria')) {
+        currentTopicKey = 'autonomo';
+      } else {
+        currentTopicKey = 'tarea';
+      }
+
+      const etiquetaModo = {
+        texto: 'Texto claro',
+        imagen: 'Con imágenes',
+        audio: 'Audio / Voz',
+        video: 'Con video'
+      }[currentModality];
+
+      const etiquetaDetalle = {
+        breve: 'Más breve',
+        normal: 'Respuesta normal',
+        detallada: 'Más detallada'
+      }[currentDetail];
+
+      // Guardar en historial de "Mis estrategias"
+      historialConsultas.unshift({
+        pregunta: queryText,
+        fecha: '9 de noviembre de 2026',
+        modo: `${etiquetaDetalle} · ${etiquetaModo}`,
+        topicKey: currentTopicKey
+      });
+
+      const container = document.getElementById('response-container');
+      container.classList.remove('hidden');
+      document.getElementById('feedback-confirm').classList.add('hidden');
+      document.getElementById('save-strategy-label').textContent = 'Guardar estrategia';
+
+      renderCurrentResponse(queryText);
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // Cargar una de las 4 tarjetas inferiores
+    function loadPresetTopic(topicKey) {
+      currentTopicKey = topicKey;
+      const presetQuestions = {
+        tiempo: 'Necesito organizar mi tiempo de estudio hoy sin cansarme.',
+        instruccion: 'No entiendo bien qué me piden en las instrucciones de mi actividad.',
+        tarea: 'Quiero dividir mi tarea en pasos pequeños para poder empezar.',
+        autonomo: 'Quiero conocer estrategias visuales, de audio o video para estudiar por mi cuenta.'
+      };
+      document.getElementById('question-input').value = presetQuestions[topicKey];
+      submitQuestion();
+    }
+
+    // Renderizar el contenido de la respuesta según tema, nivel de detalle y modalidad
+    function renderCurrentResponse(customQuestion) {
+      const data = BASE_CONOCIMIENTO[currentTopicKey];
+      document.getElementById('resp-category-label').textContent = data.etiqueta;
+      document.getElementById('resp-title').textContent = customQuestion
+        ? `Guía paso a paso: «${customQuestion}»`
+        : data.titulo;
+      document.getElementById('resp-main-idea').textContent = data.ideaPrincipal;
+
+      const steps = data.pasos[currentDetail];
+
+      // 1. Renderizar pasos numerados en Modo Texto
+      const stepsListEl = document.getElementById('resp-steps-list');
+      stepsListEl.innerHTML = steps.map((stepText, idx) => `
+        <div class="flex items-start gap-3.5 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 hc-card">
+          <span class="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${idx + 1}
+          </span>
+          <p class="text-sm sm:text-base text-slate-800 leading-relaxed">${stepText}</p>
+        </div>
+      `).join('');
+
+      // 2. Renderizar tarjetas visuales / pictogramas en Modo Imagen
+      const visualCardsEl = document.getElementById('resp-visual-cards');
+      visualCardsEl.innerHTML = data.pictogramas.map(p => `
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 flex items-start gap-4 shadow-xs hc-card">
+          <div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-3xl shrink-0">
+            ${p.icono}
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-900 text-sm mb-1">${p.titulo}</h4>
+            <p class="text-xs sm:text-sm text-slate-600 hc-muted leading-relaxed">${p.texto}</p>
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Renderizar transcripción para Modo Audio
+      const audioBox = document.getElementById('audio-transcript-box');
+      audioBox.innerHTML = `
+        <p class="font-bold text-indigo-900 mb-2">Resumen hablado (${currentDetail}):</p>
+        <p class="mb-2">${data.ideaPrincipal}</p>
+        <ol class="list-decimal pl-5 space-y-1">
+          ${steps.map(s => `<li>${s}</li>`).join('')}
+        </ol>
+      `;
+
+      // 4. Actualizar escena inicial del Modo Video
+      videoStepIndex = 0;
+      updateVideoStage();
+
+      // 5. Mostrar recursos relacionados del Repositorio Educativo Estructurado
+      const relatedRepos = REPOSITORIO_EDUCATIVO.filter(r => r.categoria === currentTopicKey);
+      const repoCardsEl = document.getElementById('resp-repo-cards');
+      repoCardsEl.innerHTML = relatedRepos.map(r => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3 hc-card">
+          <div class="flex items-start gap-3">
+            <span class="text-2xl">${r.icono}</span>
+            <div>
+              <span class="inline-block text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded mb-1">
+                ${r.fuente}
+              </span>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900">${r.titulo}</h4>
+              <p class="text-xs text-slate-600 hc-muted mt-0.5">${r.descripcion}</p>
+            </div>
+          </div>
+          <button onclick="saveRepoItem('${r.id}')" class="shrink-0 text-xs font-semibold text-blue-600 hover:text-blue-800 bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg" title="Guardar en Mis estrategias">
+            ⭐ Guardar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // SÍNTESIS DE VOZ ACCESIBLE (Text-to-Speech del navegador)
+    function speakCurrentResponse() {
+      if (!('speechSynthesis' in window)) {
+        alert('Tu navegador no soporta lectura en voz alta automática, pero puedes leer el guion en pantalla.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const data = BASE_CONOCIMIENTO[currentTopicKey];
+      const steps = data.pasos[currentDetail];
+      const fullText = `${data.titulo}. Idea principal: ${data.ideaPrincipal}. Pasos a seguir: ` +
+        steps.map((s, i) => `Paso ${i + 1}: ${s}`).join('. ');
+
+      const utterance = new SpeechSynthesisUtterance(fullText);
+      utterance.lang = 'es-ES';
+      utterance.rate = speechRate;
+      utterance.onstart = () => {
+        document.getElementById('tts-btn-text').textContent = 'Escuchando...';
+      };
+      utterance.onend = () => {
+        document.getElementById('tts-btn-text').textContent = 'Escuchar de nuevo';
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const btnText = document.getElementById('tts-btn-text');
+      if (btnText) btnText.textContent = 'Escuchar ahora';
+    }
+
+    function setSpeechRate(rate) {
+      speechRate = rate;
+      document.getElementById('rate-08').className = rate === 0.8
+        ? 'text-xs px-2 py-1 rounded bg-indigo-600 text-white font-semibold'
+        : 'text-xs px-2 py-1 rounded bg-slate-100 text-slate-700';
+      document.getElementById('rate-10').className = rate === 1
+        ? 'text-xs px-2 py-1 rounded bg-indigo-600 text-white font-semibold'
+        : 'text-xs px-2 py-1 rounded bg-slate-100 text-slate-700';
+    }
+
+    // DICTADO POR VOZ SIMULADO / WEB SPEECH API
+    function startVoiceInput() {
+      const micLabel = document.getElementById('mic-label');
+      const input = document.getElementById('question-input');
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        micLabel.textContent = 'Escuchando tu voz...';
+        recognition.onresult = (event) => {
+          input.value = event.results[0][0].transcript;
+          micLabel.textContent = 'Dictar por voz';
+        };
+        recognition.onerror = () => {
+          input.value = 'Necesito ayuda para dividir mi tarea de historia en pasos sencillos.';
+          micLabel.textContent = 'Dictar por voz';
+        };
+        recognition.start();
+      } else {
+        input.value = 'Necesito ayuda para dividir mi tarea de historia en pasos sencillos.';
+        micLabel.textContent = 'Texto de ejemplo insertado';
+        setTimeout(() => { micLabel.textContent = 'Dictar por voz'; }, 2000);
+      }
+    }
+
+    // REPRODUCTOR DE CÁPSULA DE VIDEO CON SUBTÍTULOS
+    function updateVideoStage() {
+      const data = BASE_CONOCIMIENTO[currentTopicKey];
+      const pic = data.pictogramas[videoStepIndex] || data.pictogramas[0];
+      document.getElementById('video-step-icon').textContent = pic.icono;
+      document.getElementById('video-step-title').textContent = pic.titulo;
+      document.getElementById('video-subtitle-box').textContent = `[Subtítulo ${videoStepIndex + 1}/${data.pictogramas.length}]: ${pic.texto}`;
+    }
+
+    function playSimulatedVideo() {
+      stopVideoInterval();
+      videoStepIndex = 0;
+      updateVideoStage();
+      document.getElementById('video-play-label').textContent = 'Reproduciendo cápsula...';
+      videoInterval = setInterval(() => {
+        const total = BASE_CONOCIMIENTO[currentTopicKey].pictogramas.length;
+        if (videoStepIndex < total - 1) {
+          videoStepIndex++;
+          updateVideoStage();
+        } else {
+          stopVideoInterval();
+          document.getElementById('video-play-label').textContent = 'Volver a reproducir cápsula';
+        }
+      }, 2600);
+    }
+
+    function stopVideoInterval() {
+      if (videoInterval) {
+        clearInterval(videoInterval);
+        videoInterval = null;
+      }
+    }
+
+    function nextVideoStep() {
+      stopVideoInterval();
+      const total = BASE_CONOCIMIENTO[currentTopicKey].pictogramas.length;
+      videoStepIndex = (videoStepIndex + 1) % total;
+      updateVideoStage();
+    }
+
+    function prevVideoStep() {
+      stopVideoInterval();
+      const total = BASE_CONOCIMIENTO[currentTopicKey].pictogramas.length;
+      videoStepIndex = (videoStepIndex - 1 + total) % total;
+      updateVideoStage();
+    }
+
+    // GUARDAR ESTRATEGIAS Y ACTUALIZAR CONTADOR
+    function saveCurrentStrategy() {
+      const data = BASE_CONOCIMIENTO[currentTopicKey];
+      const exists = estrategiasGuardadas.some(e => e.titulo === data.titulo);
+      if (!exists) {
+        estrategiasGuardadas.push({
+          id: 'strat-' + Date.now(),
+          titulo: data.titulo,
+          descripcion: data.ideaPrincipal,
+          formato: currentModality.toUpperCase()
+        });
+        updateBadges();
+      }
+      document.getElementById('save-strategy-label').textContent = '¡Guardada en Mis estrategias!';
+    }
+
+    function saveRepoItem(repoId) {
+      const item = REPOSITORIO_EDUCATIVO.find(r => r.id === repoId);
+      if (!item) return;
+      if (!estrategiasGuardadas.some(e => e.titulo === item.titulo)) {
+        estrategiasGuardadas.push({
+          id: item.id,
+          titulo: item.titulo,
+          descripcion: item.descripcion,
+          formato: item.fuente
+        });
+        updateBadges();
+      }
+      alert(`Se guardó «${item.titulo}» en tu sección Mis estrategias.`);
+    }
+
+    function updateBadges() {
+      document.getElementById('saved-count-badge').textContent = estrategiasGuardadas.length;
+      document.getElementById('repo-count-badge').textContent = REPOSITORIO_EDUCATIVO.length;
+    }
+
+    // RENDERIZAR PESTAÑA RECURSOS (REPOSITORIO ESTRUCTURADO)
+    function renderRepoGrid(filterMod) {
+      const list = filterMod === 'todos'
+        ? REPOSITORIO_EDUCATIVO
+        : REPOSITORIO_EDUCATIVO.filter(r => r.modalidad === filterMod);
+
+      const grid = document.getElementById('repo-grid');
+      grid.innerHTML = list.map(r => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-xs hc-card">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-2xl">${r.icono}</span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+                ${r.fuente}
+              </span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-base mb-1.5">${r.titulo}</h3>
+            <p class="text-xs text-slate-600 hc-muted leading-relaxed mb-4">${r.descripcion}</p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+            <button onclick="openRepoInAssistant('${r.categoria}', '${r.modalidad}')" class="text-xs font-semibold text-blue-600 hover:underline">
+              Abrir en el asistente →
+            </button>
+            <button onclick="saveRepoItem('${r.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-700">
+              ⭐ Guardar
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterRepo(mod) {
+      ['todos', 'texto', 'imagen', 'audio', 'video'].forEach(m => {
+        const btn = document.getElementById('filter-' + m);
+        if (m === mod) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderRepoGrid(mod);
+    }
+
+    function openRepoInAssistant(categoria, modalidad) {
+      switchTab('inicio');
+      selectModality(modalidad);
+      loadPresetTopic(categoria);
+    }
+
+    function toggleRepoModal() {
+      const modal = document.getElementById('repo-modal');
+      modal.classList.toggle('hidden');
+    }
+
+    function addNewRepoItem() {
+      const title = document.getElementById('new-repo-title').value.trim();
+      const cat = document.getElementById('new-repo-cat').value;
+      const mod = document.getElementById('new-repo-mod').value;
+      const source = document.getElementById('new-repo-source').value.trim() || 'Repositorio Institucional';
+      const desc = document.getElementById('new-repo-desc').value.trim() || 'Recurso educativo accesible validado.';
+
+      if (!title) {
+        alert('Por favor escribe un título para el recurso.');
+        return;
+      }
+
+      const icons = { texto: '📄', imagen: '🖼️', audio: '🔊', video: '🎬' };
+      REPOSITORIO_EDUCATIVO.unshift({
+        id: 'repo-' + Date.now(),
+        categoria: cat,
+        modalidad: mod,
+        icono: icons[mod] || '📘',
+        titulo: title,
+        fuente: source,
+        descripcion: desc
+      });
+
+      updateBadges();
+      toggleRepoModal();
+      renderRepoGrid('todos');
+    }
+
+    // RENDERIZAR PESTAÑA MIS ESTRATEGIAS (Fiel a image_2.png)
+    function renderMisEstrategias() {
+      const qList = document.getElementById('queries-history-list');
+      qList.innerHTML = historialConsultas.map(item => `
+        <div onclick="reopenQuery('${item.topicKey}', '${item.pregunta.replace(/'/g, "\\'")}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200 p-5 hover:border-blue-400 transition-colors hc-card">
+          <p class="font-bold text-slate-900 text-sm mb-1">${item.pregunta}</p>
+          <p class="text-xs text-slate-500 hc-muted">${item.fecha} · ${item.modo}</p>
+        </div>
+      `).join('');
+
+      const sList = document.getElementById('saved-strategies-list');
+      if (estrategiasGuardadas.length === 0) {
+        sList.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 hc-muted bg-white/50">
+            Todavía no guardaste estrategias. <button onclick="switchTab('recursos')" class="text-blue-600 font-semibold underline">Ver la biblioteca</button>.
+          </div>
+        `;
+      } else {
+        sList.innerHTML = `<div class="space-y-3">` + estrategiasGuardadas.map(st => `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-start justify-between gap-4 hc-card">
+            <div>
+              <span class="inline-block text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded mb-1">
+                ${st.formato}
+              </span>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">${st.titulo}</h3>
+              <p class="text-xs text-slate-600 hc-muted">${st.descripcion}</p>
+            </div>
+          </div>
+        `).join('') + `</div>`;
+      }
+    }
+
+    function reopenQuery(topicKey, questionText) {
+      currentTopicKey = topicKey;
+      switchTab('inicio');
+      document.getElementById('question-input').value = questionText;
+      const container = document.getElementById('response-container');
+      container.classList.remove('hidden');
+      renderCurrentResponse(questionText);
+    }
+
+    // RETROALIMENTACIÓN DEL ESTUDIANTE
+    function submitFeedback(rating) {
+      const confirmEl = document.getElementById('feedback-confirm');
+      confirmEl.textContent = `¡Gracias! Registramos tu valoración («${rating}») de forma anónima para seguir mejorando Impulsa.`;
+      confirmEl.classList.remove('hidden');
+    }
+
+    // CONTROLES DE ACCESIBILIDAD WCAG 2.2 (Menú de ajustes del encabezado)
+    function toggleA11yMenu() {
+      const panel = document.getElementById('a11y-panel');
+      panel.classList.toggle('hidden');
+    }
+
+    function setFontSize(size) {
+      const html = document.documentElement;
+      html.classList.remove('font-size-normal', 'font-size-large', 'font-size-xlarge');
+      html.classList.add('font-size-' + size);
+
+      ['normal', 'large', 'xlarge'].forEach(s => {
+        const btn = document.getElementById('font-' + s);
+        if (s === size) {
+          btn.className = 'px-2.5 py-1.5 text-xs rounded-lg border border-blue-600 bg-blue-50 text-blue-700 font-semibold';
+        } else {
+          btn.className = 'px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50';
+        }
+      });
+    }
+
+    function toggleHighContrast() {
+      const body = document.body;
+      const isHC = body.classList.toggle('high-contrast');
+      const btn = document.getElementById('btn-contrast');
+      btn.setAttribute('aria-checked', isHC ? 'true' : 'false');
+      btn.textContent = isHC ? 'Activado ✓' : 'Desactivado';
+      btn.className = isHC
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white border border-black'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 text-slate-700 hover:bg-slate-100';
+    }
+
+    function setPreferredModality(mod) {
+      selectModality(mod);
+    }
+
+    // Inicialización
+    updateBadges();
+  </script>
+</body>
+</html>
